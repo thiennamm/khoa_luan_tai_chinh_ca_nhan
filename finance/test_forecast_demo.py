@@ -200,6 +200,8 @@ class DemoWebTests(FinanceCase):
         self.assertEqual(page.context['result']['estimate'], Decimal('7802124'))
         self.assertEqual(before, self.all_rows())
         self.assertEqual(page.context['result']['method'], 'mean3')
+        self.assertContains(page, 'được lưu trong phiên đăng nhập trên database')
+        self.assertNotContains(page, 'dùng chung trong bộ nhớ máy chủ')
 
     @override_settings(FORECAST_DEMO_SESSION_CACHE=True)
     def test_serverless_demo_session_requires_matching_scenario_and_successful_post(self):

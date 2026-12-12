@@ -52,4 +52,5 @@ def demo(request):
         'method_label': METHOD_LABELS[result['method']] if result else None,
         'selected_is_ml': bool(result and result['method'].startswith('ridge_')),
         'comparisons': comparisons, 'chart': forecast_demo.chart(source, result),
+        'session_cache': session_cache,
     }, status=503 if error else 200)
