@@ -54,4 +54,3 @@ SESSION_ENGINE = 'django.contrib.sessions.backends.db'
 FORECAST_DEMO_SESSION_CACHE = True
 # /tmp on Vercel Linux; OS temporary directory for offline Windows checks.
 FILE_UPLOAD_TEMP_DIR = tempfile.gettempdir()
-

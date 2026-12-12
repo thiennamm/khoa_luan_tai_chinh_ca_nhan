@@ -19,4 +19,3 @@ def application(environ, start_response):
     # client-supplied forwarding headers or change the local/Render entrypoints.
     environ['wsgi.url_scheme'] = 'https'
     return _django(environ, start_response)
-

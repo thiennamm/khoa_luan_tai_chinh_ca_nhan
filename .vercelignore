@@ -22,6 +22,8 @@ exports
 experiments
 .render-private
 .render-static
+.vercel-private
+.vercel-static
 __pycache__
 **/__pycache__
 **/*.pyc

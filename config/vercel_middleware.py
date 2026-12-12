@@ -11,4 +11,3 @@ class PrivateResponseMiddleware:
         patch_cache_control(response, private=True, no_store=True, no_cache=True, max_age=0)
         response['Vercel-CDN-Cache-Control'] = 'no-store'
         return response
-
