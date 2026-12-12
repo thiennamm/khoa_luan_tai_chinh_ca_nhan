@@ -100,6 +100,19 @@ with patch('psycopg.connect', side_effect=AssertionError('must not connect')):
         self.assertIn('no-store', response['Cache-Control'])
         self.assertEqual(response['Vercel-CDN-Cache-Control'], 'no-store')
 
+    def test_native_collectstatic_wrapper_is_allowed_only_for_collectstatic(self):
+        self.env['DJANGO_SETTINGS_MODULE'] = '_vercel_collectstatic_settings'
+        result = self.run_code("import sys;sys.argv=['manage.py','collectstatic'];import config.vercel as s;assert not s.DEBUG")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        for command in ('check', 'migrate', 'runserver'):
+            result = self.run_code(f"import sys;sys.argv=['manage.py','{command}'];import config.vercel")
+            self.assertNotEqual(result.returncode, 0)
+
+    def test_wsgi_still_rejects_native_collectstatic_settings(self):
+        self.env['DJANGO_SETTINGS_MODULE'] = '_vercel_collectstatic_settings'
+        result = self.run_code("import sys;sys.argv=['manage.py','collectstatic'];import config.vercel_wsgi")
+        self.assertNotEqual(result.returncode, 0)
+
     def test_manifest_pins_match_artifact_requirements_and_native_entrypoint(self):
         config = tomllib.loads((ROOT/'pyproject.toml').read_text())
         original = [line.strip() for line in (ROOT/'requirements.txt').read_text().splitlines()

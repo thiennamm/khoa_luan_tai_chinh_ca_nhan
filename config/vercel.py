@@ -1,10 +1,17 @@
 """Vercel native Django: PostgreSQL only; no local files or startup migration."""
 import dj_database_url
 import tempfile
+import sys
 from .production_shared import *
 
-if os.environ.get('VERCEL') != '1' or os.environ.get('DJANGO_SETTINGS_MODULE') != 'config.vercel':
+_settings_module = os.environ.get('DJANGO_SETTINGS_MODULE')
+# Native Django generates this module to direct collected files to its CDN.
+# Permit only its collectstatic command; WSGI and other commands stay explicit.
+_native_collectstatic = (_settings_module == '_vercel_collectstatic_settings'
+                        and len(sys.argv) > 1 and sys.argv[1] == 'collectstatic')
+if os.environ.get('VERCEL') != '1' or (_settings_module != 'config.vercel' and not _native_collectstatic):
     raise configuration_error('VERCEL_CONTEXT_INVALID', 'VERCEL', 'DJANGO_SETTINGS_MODULE')
+del _settings_module, _native_collectstatic
 
 database_url = required('DATABASE_URL')
 try:
