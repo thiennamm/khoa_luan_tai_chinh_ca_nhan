@@ -10,13 +10,16 @@ CLI đang dùng 69.1.0, cài ngoài repository từ npm chính thức.
 
 ## Cấu hình
 
-- `pyproject.toml`: Python >=3.13,<3.14; giữ 14 pin artifact gốc, thêm đúng ba pin PostgreSQL đã có.
+- `pyproject.toml`: Python >=3.13,<3.14; giữ 14 pin artifact gốc, thêm ba pin PostgreSQL đã có
+  và `certifi==2026.11.20` cung cấp CA tin cậy riêng cho libpq. Không đổi requirements gốc.
 - Entrypoint `config.vercel_wsgi:application`, settings `config.vercel`, bắt buộc VERCEL=1.
 - Build `python scripts/build_vercel.py`: tải release, kiểm ZIP/manifest/model/runtime, system check.
   Không connect database, không migrate, không fit phân loại; native collectstatic chạy tiếp.
-- `vercel.json`: framework django, Singapore sin1, maxDuration 60 giây. Cần đo bundle thật trước khi chốt.
+- `vercel.json`: framework django, Singapore sin1, maxDuration 60 giây. Build đã đo bundle thật;
+  xem hai loại số đo và giới hạn trong biên bản QA.
 - PostgreSQL pooled cho runtime: CONN_MAX_AGE=0, health check, connect timeout 10,
-  disable server-side cursors và prepared statements; TLS verify-full/system CA.
+  disable server-side cursors và prepared statements; TLS verify-full với `certifi.where()`.
+  System CA của libpq trên function đã gây certificate verify failed; không chữa bằng sslmode=require.
 - HTTPS được gán ở WSGI dành riêng cho Vercel HTTPS edge; không tin X-Forwarded-* của client.
   Không dùng entrypoint này để public HTTP trực tiếp. Local và Render giữ entrypoint riêng.
 - Dynamic responses private/no-store, cả Vercel-CDN-Cache-Control. Session lưu database.
@@ -59,3 +62,23 @@ và chưa đăng ký preload; không bật includeSubdomains/preload chỉ để
 [Giới hạn Functions](https://vercel.com/docs/functions/limitations): dung lượng/thời gian/quota
 cần đối chiếu plan hiện tại; request/response lớn, đặc biệt xuất CSV/báo cáo, phải được kiểm thực tế.
 Không tự mua Pro hoặc bỏ model để giảm dung lượng.
+
+## Preview đã kiểm
+
+[Preview QA](https://khoa-luan-tai-chinh-ca-nhan-iy0zi8z88-thien-nam.vercel.app),
+[deployment](https://vercel.com/thien-nam/khoa-luan-tai-chinh-ca-nhan/brWoju5FnXJcbU3PxW8tLWb1yraw).
+SHA ứng dụng `0e7e1ef9de0a82a7a1c659537d715e83bc38f8a6`, READY, môi trường Preview.
+Đăng nhập HTTP hai tài khoản, CSS, giao dịch, ví/chuyển nội bộ, nhóm/hoàn trả/thông báo,
+CSV, EN/VI và dự báo đã kiểm bằng dữ liệu QA. Đã xem UI cloud desktop/mobile;
+phạm vi bàn phím/tắt JavaScript và các giới hạn vẫn ghi riêng trong biên bản.
+Preview có Vercel Authentication: người xem cần đăng nhập Vercel có quyền, sau đó đăng nhập app QA.
+Không tắt Deployment Protection để làm public. Không dùng link Preview như domain Production.
+Vercel curl đã tự tạo một automation bypass phục vụ HTTP QA; phải thu hồi đúng khóa tạm sau kiểm,
+giữ Vercel Authentication và không đụng các phương thức bảo vệ khác.
+
+Bản cuối sửa hướng dẫn Demo: **ef9516c6934f0801b43f48e85eb372c6ed88892d**, READY tại
+[Preview cuối](https://khoa-luan-tai-chinh-ca-nhan-pdhd7gs2u-thien-nam.vercel.app),
+[deployment cuối](https://vercel.com/thien-nam/khoa-luan-tai-chinh-ca-nhan/81SoUTGZgTHmeRdUhmibW8MmNhYG).
+Đã đăng nhập lại hai tài khoản, kiểm route/CSS/Demo và đối chiếu toàn bộ hàng finance giữ nguyên
+qua redeploy. Khóa automation tạm đã thu hồi, Vercel Authentication giữ nguyên.
+Nhánh có [draft PR #1](https://github.com/thiennamm/khoa_luan_tai_chinh_ca_nhan/pull/1), chưa merge.

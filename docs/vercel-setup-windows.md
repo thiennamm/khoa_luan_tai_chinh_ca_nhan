@@ -36,3 +36,17 @@ vercel deploy --yes
 Không `--prod`. Không đưa .vercel/.env.local/credentials hoặc cấu hình QA vào commit.
 DB migration dùng direct URL qua process quản trị riêng đã xác minh; không lưu vào history.
 Xem [database](vercel-database-migration.md) và [triển khai](vercel-deployment.md).
+
+## Tự mở Preview QA
+
+Mở URL Preview cuối trong [báo cáo](VERCEL_FINAL_REPORT.md). Đăng nhập Vercel có quyền
+vào project nếu có Deployment Protection, rồi đăng nhập app bằng `qa_vercel_a` hoặc `qa_vercel_b`.
+Sao chép mật khẩu QA vào clipboard trên máy; không gửi mật khẩu qua chat, Git hoặc ảnh:
+
+```powershell
+& 'D:\POSTGRESQL QA\vercel-step22-20261212\copy-qa-password.ps1' -Account a
+# Đổi a thành b để dùng tài khoản thứ hai trong phiên riêng.
+```
+
+Helper, tài khoản và dữ liệu mô phỏng chỉ có trên máy/Neon QA, không phải tệp người đọc
+GitHub tải được. Không dùng tài khoản thật trên Preview. Không đưa database QA này lên Production.

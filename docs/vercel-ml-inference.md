@@ -19,8 +19,12 @@ Render vẫn yêu cầu token như hợp đồng cũ; Vercel adapter cho phép a
 Không tải model mỗi HTTP request; loader cache process nhưng vẫn kiểm hash trước sử dụng.
 
 Linux CPython 3.13 wheels tải đủ đúng pin. 19 wheels (gồm cả Waitress/WhiteNoise của kiểm Render)
-giải nén 287.001.993 byte. Đây **không phải** số đo function bundle hay bằng chứng chạy Linux.
-Giới hạn thực phải đo ở build Vercel. pyproject triển khai không yêu cầu Waitress/WhiteNoise.
+giải nén 287.001.993 byte. Đây **không phải** số đo function bundle.
+Build Vercel chạy EN/VI preflight thật trên Linux Python **3.13.18**, đúng các pin artifact.
+Log đo **278,44 MB trước tối ưu tự động**; output Lambda triển khai được API báo
+**61.709.942 byte**. Hai số thuộc hai bước đo khác nhau; không gọi wheel size là function size.
+Không tự xóa thư viện ML hoặc model để giảm dung lượng. pyproject không yêu cầu Waitress/WhiteNoise;
+bổ sung certifi chỉ phục vụ CA TLS, không thuộc manifest huấn luyện gốc.
 
 Preflight Windows Python 3.13.16 đã tải đúng cả EN/VI, không fit. Ví dụ thật:
 
@@ -40,3 +44,10 @@ trong môi trường đang chạy test song song; không đại diện latency V
 Demo 48 tháng: mean3, 7.802.124 VND; MAE validation mean3 khoảng 313.373,83 VND.
 Ridge được chạy/so sánh nhưng không được chọn. Dữ liệu mô phỏng, không phải kết quả người dùng
 hoặc MAE đối chiếu thực tế. Thuật toán/config chọn phương pháp giữ nguyên.
+
+Trên Preview SHA 0e7e1ef: VI `[Mô phỏng QA] Đóng học phí` → **Education** → Giáo dục;
+EN `Grocery shopping` → **Groceries** → Đi chợ & siêu thị. Đã Apply rồi Lưu riêng từng câu.
+Một lượt kiểm trực tiếp count database xác minh yêu cầu gợi ý và Apply chưa tạo giao dịch/phản hồi;
+chỉ Save mới tạo. Receipt nháp được revoke sau kiểm. Đây không phải đánh giá model mới.
+Demo POST→redirect GET trên Preview: **7.802.124 VND**, mean3; lượt HTTP gồm redirect khoảng
+1,782 giây, không phải benchmark cold start. Dự báo cá nhân QA 3 tháng: **6.233.333 VND**.
