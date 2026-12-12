@@ -1,5 +1,15 @@
 # Tổng hợp bằng chứng học máy
 
+**Bổ sung MASTER TASK 23, 12/12/2026:** thí nghiệm dưới đây giữ nguyên, không fit lại hoặc đổi
+split/hash. EN/VI đã chạy thật trên Vercel Preview Python 3.13.18, Django 5.2.18,
+sklearn 1.9.1/NumPy 2.5.4/SciPy 1.18.1; xem [bằng chứng Vercel](vercel-ml-inference.md)
+và [báo cáo phát hành](PRODUCTION_FINAL_REPORT.md). Chưa có Production build mới.
+QA: Đóng học phí → Education/Giáo dục; Grocery shopping → Groceries/Đi chợ & siêu thị,
+Apply rồi Save. Đây là hai ví dụ, không là đánh giá chất lượng mới.
+Demo 7.802.124 VND là ước tính; MAE 313.374 VND là validation 6 tháng trên 48 tháng mô phỏng,
+mean3 được chọn, Ridge không thắng. Không gộp với MAE thực tế/đơn vị MoneyData chưa xác minh.
+Điểm LinearSVC không phải xác suất hiệu chỉnh; không có khảo sát người dùng mới trong task này.
+
 TASK 21B, **30/10/2026**, mã đối chiếu **`c628a642077ccc26db4c6e1ddc1349b67f4c57e9`**. Chỉ đọc báo cáo, cấu hình, JSON kết quả/manifest và hash các tệp ở đường dẫn được hồ sơ dẫn ra. Không quét ổ đĩa, đọc credential/.env, mở database, deserialize model, predict, fit, sửa split hoặc chọn lại tham số.
 
 Phân biệt: **hồ sơ** = kết quả đã lưu của thí nghiệm cũ; **đối chiếu TASK 21B** = JSON/hash/số đếm manifest khớp, không tái thực thi mô hình; **chưa xác minh** = chưa có bằng chứng độc lập hoặc chưa kiểm môi trường hiện tại. Không coi hash đúng là kiểm định nhãn đúng, nguồn thật hay khả năng tổng quát hóa.

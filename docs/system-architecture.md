@@ -1,5 +1,91 @@
 # Kiến trúc Sổ Thu Chi
 
+## Cập nhật MASTER TASK 23 — Vercel ngày12/12/2026
+
+Phần lịch sử bên dưới mô tả Render/local ở30/10. Hiện ứng dụng `ef9516c` đã kiểm trên
+Vercel **Preview**, chưa chuyển Production. Xem [báo cáo phát hành](PRODUCTION_FINAL_REPORT.md).
+Django 5.2.18/Python 3.13.18 trên Preview; Neon Free PostgreSQL 18 Singapore, branchQA riêng;
+Production còn `2d1f47c`, Neon branchproduction chỉ kiểm READ ONLY, public 0 bảng, chưa migrate.
+
+```mermaid
+flowchart TB
+    Browser["Trình duyệt HTML/CSS/SVG/JS"] --> Edge["Vercel HTTPS edge"]
+    Edge --> WSGI["config.vercel_wsgi / maintenance gate"]
+    WSGI --> Django["Django auth, CSRF, views, forms, services"]
+    Django --> Pool["Neon pooled / TLS verify-full / CA certifi"]
+    Pool --> DB["Branch QA riêng: dữ liệu và DB sessions"]
+    Django --> Models["EN/VI Pipeline riêng: kiểm hash, predict"]
+    Django --> Forecast["Coverage, baseline/Ridge theo tài khoản"]
+    Forecast --> DB
+    Django --> Demo["48 tháng mô phỏng: kết quả trong session DB"]
+    Demo --> DB
+    Browser --> CDN["Static CDN: CSS/JS/icon có hash"]
+    Git["Commit nhánh"] --> Build["Native build / check / collectstatic"]
+    Release["GitHub Release pin ZIP/model hashes"] --> Build
+    Build --> Models
+    Build --> CDN
+    Admin["Process quản trị được duyệt"] --> Direct["Direct PostgreSQL: migrate/backup"]
+    Direct --> DB
+```
+
+Build/WSGI không migrate; không dùng filesystem function lưu dữ liệu bền vững. Demo Vercel lưu
+JSON mô phỏng theo session/fingerprint, khác RAM của Render/local. Không thay thuật toán.
+Nguồn: [settings](../config/vercel.py), [WSGI](../config/vercel_wsgi.py),
+[no-store](../config/vercel_middleware.py), [build](../scripts/build_vercel.py),
+[Demo](../finance/forecast_demo_views.py), [downloader](../scripts/download_inference_bundle.py).
+HTTPS scheme chỉ ở entrypoint sau Vercel HTTPS edge; không tin header client.
+SessionDB/cookieSecure/CSRF/host chính xác; dynamic private/no-store; model không nằm static.
+
+Quan hệ bổ sung sau hồ sơ ER cũ, đối chiếu [models](../finance/models.py),
+[group_models](../finance/group_models.py), [notification_models](../finance/notification_models.py):
+
+```mermaid
+erDiagram
+    User ||--o{ Wallet : owns
+    Wallet o|--o{ Transaction : optionally_tracks
+    User ||--o{ WalletTransfer : owns
+    Wallet ||--o{ WalletTransfer : source
+    Wallet ||--o{ WalletTransfer : destination
+    User ||--o{ ExpenseGroup : owns
+    ExpenseGroup ||--o{ GroupMember : contains
+    User ||--o{ GroupMember : joins
+    ExpenseGroup ||--o{ GroupExpense : records
+    GroupMember ||--o{ GroupExpense : payer
+    GroupExpense ||--o{ GroupShare : splits
+    GroupMember ||--o{ GroupShare : confirms
+    Transaction o|--o| GroupShare : accepted_expense
+    ExpenseGroup ||--o{ GroupSettlement : records
+    GroupMember ||--o{ GroupSettlement : debtor
+    GroupMember ||--o{ GroupSettlement : creditor
+    GroupSettlement ||--o{ GroupAllocation : allocates
+    GroupShare ||--o{ GroupAllocation : repaid_share
+    User ||--o{ GroupWalletPosting : owns
+    Wallet ||--o{ GroupWalletPosting : tracks
+    GroupExpense o|--o| GroupWalletPosting : optional_bill
+    GroupSettlement o|--o{ GroupWalletPosting : optional_side
+    User ||--o{ GroupOperation : owns_receipt
+    ExpenseGroup o|--o{ GroupOperation : optional_group
+    User ||--o{ GroupNotification : recipient
+    GroupMember o|--o{ GroupNotification : invitation_version
+    GroupShare o|--o| GroupNotification : share_notice
+    GroupSettlement o|--o| GroupNotification : settlement_notice
+```
+
+Optional FK trong ER không bỏ các CheckConstraint về tổ hợp nguồn: notification có đúng một
+loại đích; posting phân biệt bill và hai phía hoàn trả. Chủ nhóm không ghi chi/ví thay thành viên.
+Phần chia chỉ thành chi cá nhân sau chính người đó xác nhận; chọn danh mục/ví riêng.
+Hoàn trả có giữ chỗ chống vượt nợ, xác nhận nợ khác bước ghi dòng tiền vào ví.
+Số dư ban đầu không là thu; chuyển nội bộ/hoàn trả không tạo thu–chi lần nữa.
+Quyền user/member/status, khóa hàng/receipt vẫn ở service; không có ngân hàng thực hiện chuyển tiền.
+
+Backup QA đã restore đối chiếu39 bảng/constraints/sequences; không đồng nghĩa đã chuyển dữ liệu thật.
+Production phải tách branch/env, chọn nguồn/đích rồi backup/restore/migrate/deploy theo
+[kế hoạch](PRODUCTION_FINAL_REPORT.md#5-environment-và-trình-tự-phát-hành-sau-phê-duyệt).
+
+---
+
+Phần dưới giữ nguyên hồ sơ lịch sử TASK21B, không thay bằng chứng hiện tại.
+
 TASK 21B, đối chiếu ngày **30/10/2026**, mã nguồn **main — `c628a642077ccc26db4c6e1ddc1349b67f4c57e9`**. Không có AGENTS.md trong repository/thư mục cha trực tiếp; working tree sạch lúc bắt đầu. Đây là mô tả từ mã, tài liệu và metadata, không phải lần truy cập hệ thống online hoặc kiểm database đang chạy.
 
 ## 1. Công nghệ có căn cứ
