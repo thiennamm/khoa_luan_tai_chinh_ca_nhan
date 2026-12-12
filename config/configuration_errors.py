@@ -2,7 +2,7 @@
 from django.core.exceptions import ImproperlyConfigured
 
 VARIABLES = frozenset({
-    'DJANGO_SETTINGS_MODULE', 'RENDER', 'DJANGO_SECRET_KEY', 'DJANGO_ALLOWED_HOSTS',
+    'DJANGO_SETTINGS_MODULE', 'RENDER', 'VERCEL', 'DJANGO_SECRET_KEY', 'DJANGO_ALLOWED_HOSTS',
     'DJANGO_CSRF_TRUSTED_ORIGINS', 'DATABASE_URL', 'GITHUB_ARTIFACT_TOKEN',
     'DJANGO_MODEL_RELEASE_TAG', 'DJANGO_MODEL_BUNDLE_SHA256',
     'DJANGO_DATABASE_ENGINE', 'DJANGO_DATABASE_PATH', 'DJANGO_DATABASE_STORAGE',
@@ -15,6 +15,7 @@ MESSAGES = {
     'CSRF_ORIGINS_INVALID': 'Cần HTTPS origin thuộc ALLOWED_HOSTS, port hợp lệ, không path/query/wildcard.',
     'DATABASE_URL_INVALID': 'Cần PostgreSQL URL đầy đủ user, password, host và database; không fallback SQLite.',
     'RENDER_CONTEXT_INVALID': 'Cần môi trường Render và DJANGO_SETTINGS_MODULE=config.render.',
+    'VERCEL_CONTEXT_INVALID': 'Cần VERCEL=1 và DJANGO_SETTINGS_MODULE=config.vercel.',
     'ABSOLUTE_PATH_REQUIRED': 'Cần đường dẫn tuyệt đối trên máy triển khai.',
     'CONFIG_INVALID': 'Cấu hình Django chưa hợp lệ; không hiển thị nội dung exception.',
 }

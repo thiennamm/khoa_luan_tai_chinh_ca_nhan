@@ -1,5 +1,14 @@
 # Sổ Thu Chi — website tài chính cá nhân
 
+**Vercel (Preview QA, chưa chuyển dữ liệu thật):** [Baseline](docs/vercel-baseline.md),
+[triển khai](docs/vercel-deployment.md), [Windows](docs/vercel-setup-windows.md),
+[database/backup](docs/vercel-database-migration.md), [ML](docs/vercel-ml-inference.md),
+[QA](docs/vercel-qa-report.md), [rollback](docs/vercel-rollback.md),
+[trạng thái 60 task](docs/VERCEL_FINAL_REPORT.md).
+
+**Chuẩn bị phát hành MASTER TASK 23:** [Biên bản, lựa chọn nguồn dữ liệu và điều kiện duyệt Production](docs/PRODUCTION_FINAL_REPORT.md).
+Chưa merge/deploy Production mới; không dùng Neon QA làm dữ liệu Production.
+
 Website dùng Python 3.13, Django 5.2 và Django templates; có gợi ý phân loại thử nghiệm, nhập CSV có xem trước, xác nhận lịch sử tháng và ước tính tổng chi theo từng tài khoản. Hướng dẫn chạy dưới đây dành cho bản local dùng SQLite. Cấu hình triển khai và bằng chứng kiểm chứng online được ghi riêng trong [docs/render-deployment.md](docs/render-deployment.md) và [docs/production-verification.md](docs/production-verification.md); không suy ra trạng thái online từ việc chạy được trên máy.
 
 **Dùng thử lần đầu:** [Hướng dẫn 10–15 phút](docs/user-trial-guide.md). Kết quả kiểm hành trình bằng dữ liệu mô phỏng và các giới hạn: [docs/user-journey-qa.md](docs/user-journey-qa.md).

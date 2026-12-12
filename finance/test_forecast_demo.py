@@ -6,7 +6,7 @@ from unittest.mock import patch
 from django.apps import apps
 from django.contrib.auth.models import User
 from django.db import connection
-from django.test import Client, SimpleTestCase
+from django.test import Client, SimpleTestCase, override_settings
 from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 from django.utils import timezone
@@ -189,3 +189,26 @@ class DemoWebTests(FinanceCase):
             self.assertEqual(self.client.put(self.url).status_code, 405)
         core.assert_not_called()
         self.assertEqual(before, self.all_rows())
+
+    @override_settings(FORECAST_DEMO_SESSION_CACHE=True)
+    def test_serverless_demo_survives_worker_cache_loss_without_personal_forecast(self):
+        before = self.all_rows()
+        self.assertEqual(self.client.post(self.url).status_code, 302)
+        with patch.object(demo, '_cached', None), patch.object(demo, 'calculate') as fit:
+            page = self.client.get(self.url)
+        fit.assert_not_called()
+        self.assertEqual(page.context['result']['estimate'], Decimal('7802124'))
+        self.assertEqual(before, self.all_rows())
+        self.assertEqual(page.context['result']['method'], 'mean3')
+        self.assertContains(page, 'được lưu trong phiên đăng nhập trên database')
+        self.assertNotContains(page, 'dùng chung trong bộ nhớ máy chủ')
+
+    @override_settings(FORECAST_DEMO_SESSION_CACHE=True)
+    def test_serverless_demo_session_requires_matching_scenario_and_successful_post(self):
+        self.assertIsNone(self.client.get(self.url).context['result'])
+        self.client.post(self.url)
+        with patch.dict(demo.DEMO, {'version':'changed-for-serverless-test'}):
+            self.assertIsNone(self.client.get(self.url).context['result'])
+        with patch.object(demo, 'run_demo', side_effect=ForecastFailure('QA failure')):
+            self.assertEqual(self.client.post(self.url).status_code, 503)
+        self.assertNotIn('forecast_demo_result', self.client.session)

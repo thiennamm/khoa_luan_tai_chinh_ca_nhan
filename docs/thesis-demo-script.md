@@ -1,5 +1,45 @@
 # Kịch bản bảo vệ Sổ Thu Chi — 7–10 phút
 
+## Lượt tập MASTER TASK 23 — phần chính khoảng 6 phút trên Preview
+
+Ngày 12/12/2026, [Preview đã kiểm](https://khoa-luan-tai-chinh-ca-nhan-pdhd7gs2u-thien-nam.vercel.app),
+tài khoảnQA riêng A/B. [Sao chép mật khẩu trên máy](vercel-setup-windows.md#tự-mở-preview-qa),
+không dùng tài khoản thật. Đây là kịch bản chuẩn bị, **chưa bấm giờ lượt tập mới**.
+
+| Thời gian dự kiến | Bấm và dữ liệu mô phỏng | Giải thích trên màn hình |
+|---|---|---|
+| 0:00–0:35 | Đăng nhập QA → Tổng quan | Thu–chi đã ghi, coverage; chênh lệch không là số dư ví |
+| 0:35–1:05 | Thêm thu 1.000.000 VND, Lương, hôm nay, `[Demo] Thu minh họa` → kiểm → Lưu | Chỉ tạo sau Save, không đọc tổng cũ như chưa thay đổi |
+| 1:05–2:20 | Chi 50.000, hôm nay, `[Demo] Đóng học phí` → VI → Gợi ý → Education/Giáo dục → Áp dụng → Lưu | Gợi ý tùy chọn, danh mục đổi sau Apply, giao dịch tạo sau Save; sai thì chọn tay |
+| 2:20–2:55 | Chi 60.000, `Grocery shopping` → EN → Gợi ý → Groceries/Đi chợ & siêu thị → Apply → Save | Hai Pipeline riêng; decision score không là xác suất |
+| 2:55–3:35 | Tổng quan → Báo cáo tháng → Ngân sách | Nếu chỉ thêm 3 dòng trên, tổng thu/chi tăng 1.000.000 / 110.000 VND; coverage không tự đầy đủ |
+| 3:35–4:20 | Dự báo cá nhân → đọc trạng thái → chủ động Tính nếu đủ lịch sử | A có Sep/Oct/Nov2026 chi6,1/6,4/6,2triệu: mean3 dự kiến6.233.333, budget7triệu, thấp766.667VND; đọc đúng số đang hiện |
+| 4:20–5:35 | Demo dự báo → bấm Demo → bảng MAE/phương pháp → Lịch sử dự báo cá nhân | Demo 48 tháng riêng:7.802.124VND, mean3, MAEvalidation313.374VND; không thêm lịch sử cá nhân |
+| 5:35–6:00 | Nêu điều kiện dữ liệu/giới hạn | ≥3 tháng đầy đủ liên tiếp; ≥36 mới so baseline/Ridge. VI nhỏ tự biên soạn, ML có thể sai; dự báo là ước tính |
+
+Mọi Save chỉ trên QA được phép ghi; **chưa thực hiện các bước ghi mới trong TASK 23**.
+Mỗi lần tập đổi tổng, nên kiểm màn hình trước; không tự xóa/reset dữ liệu.
+Nếu thiếu lịch sử: chỉ đúng cảnh báo rồi dùng Demo, không tự xác nhận tháng thật/nhập lịch sử giả
+vào Production. Nếu quá thời gian, đưa EN vào phần phụ và nói rõ khi chỉ đọc ví dụ đã kiểm.
+
+Phần dự phòng, không ép vào 6 phút:
+
+1. **Ví của tôi → Tạo ví** `[Demo] Ví phụ`, mốc hôm nay, số dư ban đầu 200.000 VND; chỉ QA.
+   **Chuyển nội bộ** 30.000 từ ví A sang ví phụ: số dư đổi ngược chiều, không tăng thu–chi.
+2. **Chia tiền nhóm → nhóm mô phỏng có sẵn**: khoản 300.000 chia 150.000/người;
+   mỗi người tự xác nhận. Hoàn 40.000 đã xác nhận còn 110.000; không ghi thu/chi lần nữa.
+   Chỉ xem để giữ mốc, muốn ghi mới phải đối chiếu lại nợ từng bước trên QA.
+3. **Ngân sách/Lịch sử dự báo**: budget tổng khác danh mục; snapshot khác kết quả hiện hành.
+   Tháng chưa kết thúc/coverage thiếu chưa đối chiếu, không lấy0thay dữ liệu chưa biết.
+
+Mốc QA A từTASK 22: tháng12 thu0/chi528.000; B thu0/chi150.000VND; người dùng có thể đã thay đổi.
+Nguồn khoa học/kiến trúc: [ML](ml-evidence-summary.md), [kiến trúc](system-architecture.md),
+[biên bản phát hành](PRODUCTION_FINAL_REPORT.md). Không dùng Demo làm bằng chứng accuracy.
+
+---
+
+Phần dưới giữ hồ sơ lịch sử task trước, không thay kết quả hiện tại.
+
 TASK 21B, **30/10/2026**, dựa trên main `c628a642077ccc26db4c6e1ddc1349b67f4c57e9`. Đây là hướng dẫn chuẩn bị/trình bày, **không phải biên bản đã bảo vệ, khảo sát người dùng hoặc kiểm online**. TASK này không tạo tài khoản, dữ liệu, server hoặc kết quả suy luận mới.
 
 **Cập nhật TASK 22B — 01/11/2026:** rà theo main `c16457fd2bbc707aa2ccdf1d15a700bcff5675f6`; bổ sung checklist và kế hoạch dữ liệu ở mục 6, giữ các nguồn bằng chứng/nghiên cứu đã dẫn. TASK 22A đã được chấp nhận bàn giao với giới hạn QA công bố; không suy ra mọi mục UI đã xác minh. Lượt này chỉ sửa tài liệu, chưa tập dượt lại hoặc chuẩn bị runtime/dữ liệu.

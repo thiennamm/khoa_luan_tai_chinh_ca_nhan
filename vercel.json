@@ -1,0 +1,12 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "django",
+  "regions": ["sin1"],
+  "functions": {
+    "config/vercel_wsgi.py": {
+      "maxDuration": 60,
+      "includeFiles": ".vercel-private/inference/**",
+      "excludeFiles": "{experiments/**,finance/test*.py,docs/**,.render-private/**,.render-static/**}"
+    }
+  }
+}
