@@ -103,13 +103,13 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
         return None
 
 
-def resolve_asset_id(tag, token, opener=None):
+def resolve_asset_id(tag, token, opener=None, *, allow_anonymous=False):
     if (not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9._-]{0,79}', tag)
-            or not token or any(c in token for c in '\r\n')):
+            or (not token and not allow_anonymous) or any(c in token for c in '\r\n')):
         raise BundleError('RELEASE_INPUT_INVALID')
     opener = opener or urllib.request.build_opener(NoRedirect)
     request = urllib.request.Request(f'https://api.github.com/repos/{REPOSITORY}/releases/tags/{tag}',
-        headers={'Authorization': f'Bearer {token}', 'Accept': 'application/vnd.github+json',
+        headers={**({'Authorization': f'Bearer {token}'} if token else {}), 'Accept': 'application/vnd.github+json',
                  'X-GitHub-Api-Version': '2022-11-28', 'User-Agent': 'SoThuChi-inference-build'})
     # Không theo redirect metadata và không dùng browser_download_url do response cung cấp.
     with opener.open(request, timeout=30) as response:
@@ -129,12 +129,13 @@ def resolve_asset_id(tag, token, opener=None):
     return str(asset['id'])
 
 
-def download_asset(asset_id, token, destination, opener=None):
-    if not re.fullmatch(r'[1-9][0-9]*', asset_id) or not token or any(c in token for c in '\r\n'):
+def download_asset(asset_id, token, destination, opener=None, *, allow_anonymous=False):
+    if (not re.fullmatch(r'[1-9][0-9]*', asset_id)
+            or (not token and not allow_anonymous) or any(c in token for c in '\r\n')):
         raise BundleError('ASSET_INPUT_INVALID')
     opener = opener or urllib.request.build_opener(NoRedirect)
     url = f'https://api.github.com/repos/{REPOSITORY}/releases/assets/{asset_id}'
-    headers = {'Authorization': f'Bearer {token}', 'Accept': 'application/octet-stream',
+    headers = {**({'Authorization': f'Bearer {token}'} if token else {}), 'Accept': 'application/octet-stream',
                'X-GitHub-Api-Version': '2022-11-28', 'User-Agent': 'SoThuChi-inference-build'}
     for _ in range(4):
         try:
@@ -150,7 +151,7 @@ def download_asset(asset_id, token, destination, opener=None):
                                and target.port in (None, 443) and not target.username and not target.password)
                 except ValueError:
                     allowed = False
-                if not allowed or token in location:
+                if not allowed or (token and token in location):
                     raise BundleError('REDIRECT_REJECTED')
                 url = location
                 # Tuyệt đối không chuyển PAT sang CDN hoặc vào URL.

@@ -9,6 +9,11 @@ __pycache__/
 # Render build output: private inference bundle and collected public static
 .render-private/
 .render-static/
+.vercel/
+.vercel-private/
+.vercel-static/
+*.dump
+*.backup
 .coverage
 htmlcov/
 
