@@ -42,7 +42,8 @@ with patch('psycopg.connect', side_effect=AssertionError('must not connect')):
  assert db['CONN_MAX_AGE'] == 0 and db['CONN_HEALTH_CHECKS']
  assert db['DISABLE_SERVER_SIDE_CURSORS']
  assert db['OPTIONS']['sslmode'] == 'verify-full'
- assert db['OPTIONS']['sslrootcert'] == 'system'
+ assert db['OPTIONS']['sslrootcert'] == __import__('certifi').where()
+ assert __import__('pathlib').Path(db['OPTIONS']['sslrootcert']).is_file()
  assert db['OPTIONS']['prepare_threshold'] is None
  assert s.SESSION_COOKIE_SECURE and s.CSRF_COOKIE_SECURE
  assert s.SECURE_SSL_REDIRECT and s.SECURE_PROXY_SSL_HEADER is None

@@ -24,7 +24,7 @@ from psycopg.conninfo import conninfo_to_dict
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def connection_parameters(url, expected_host, expected_database, *, restore=False):
+def connection_parameters(url, expected_host, expected_database, *, restore=False, root_cert=None):
     values = conninfo_to_dict(url)
     if (values.get('host') != expected_host or values.get('dbname') != expected_database
             or not values.get('user') or not values.get('password')
@@ -40,7 +40,9 @@ def connection_parameters(url, expected_host, expected_database, *, restore=Fals
     result['port'] = int(values.get('port', 5432))
     result.update(connect_timeout=10, sslmode='disable' if local else 'verify-full')
     if not local:
-        result['sslrootcert'] = 'system'
+        if root_cert is not None and not Path(root_cert).is_file():
+            raise ValueError('ROOT_CERT_NOT_FOUND')
+        result['sslrootcert'] = str(Path(root_cert).resolve()) if root_cert else 'system'
     return result
 
 
@@ -59,6 +61,9 @@ def private_directory(path):
 
 
 def fingerprint(connection, key):
+    # timestamptz represents an instant; normalize its textual representation
+    # across cloud UTC and Windows QA timezone defaults before hashing rows.
+    connection.execute("SET LOCAL TIME ZONE 'UTC'")
     tables = connection.execute("SELECT tablename FROM pg_tables WHERE schemaname='public' ORDER BY tablename").fetchall()
     result = {}
     for (table,) in tables:
@@ -116,9 +121,10 @@ def main():
     parser.add_argument('--pg-bin', required=True, type=Path)
     parser.add_argument('--output-directory', required=True, type=Path)
     parser.add_argument('--manifest', type=Path)
+    parser.add_argument('--ssl-root-cert', type=Path, help='Trusted CA bundle when the OS OpenSSL root store is unavailable.')
     args = parser.parse_args()
     parameters = connection_parameters(getpass.getpass('Database URL (hidden): '),
-        args.expected_host, args.expected_database, restore=args.mode=='restore-qa')
+        args.expected_host, args.expected_database, restore=args.mode=='restore-qa', root_cert=args.ssl_root_cert)
     directory = private_directory(args.output_directory)
     extension = '.exe' if os.name == 'nt' else ''
     dump = args.pg_bin / ('pg_dump' + extension)
@@ -176,7 +182,7 @@ if __name__ == '__main__':
         codes = {'TARGET_MISMATCH','RESTORE_QA_LOCAL_ONLY','DIRECT_CONNECTION_REQUIRED',
                  'OUTPUT_MUST_BE_NEW_AND_OUTSIDE_REPOSITORY','POSTGRESQL_TOOL_FAILED',
                  'SERVER_IDENTITY_MISMATCH','SERVER_NOT_LOOPBACK','RESTORE_TARGET_NOT_EMPTY',
-                 'BACKUP_MANIFEST_REQUIRED','ARCHIVE_HASH_MISMATCH','RESTORE_RECONCILIATION_MISMATCH'}
+                 'BACKUP_MANIFEST_REQUIRED','ARCHIVE_HASH_MISMATCH','RESTORE_RECONCILIATION_MISMATCH','ROOT_CERT_NOT_FOUND'}
         code = str(error) if isinstance(error, (ValueError, RuntimeError)) and str(error) in codes else type(error).__name__
         print('NOT VERIFIED:', code, '(details suppressed; no automatic retry)')
         raise SystemExit(1) from None

@@ -48,3 +48,15 @@ class PostgreSQLSnapshotSafetyTests(SimpleTestCase):
         with tempfile.TemporaryDirectory() as temp:
             with self.assertRaises(ValueError):
                 private_directory(temp)
+
+    def test_explicit_ca_bundle_still_requires_hostname_verification(self):
+        with tempfile.TemporaryDirectory() as temp:
+            path=Path(temp)/'trusted-ca.pem'
+            with self.assertRaises(ValueError):
+                connection_parameters('postgresql://qa:placeholder@host.neon.tech/db',
+                    'host.neon.tech','db',root_cert=path)
+            path.write_text('test-only CA file; no connection is made')
+            values=connection_parameters('postgresql://qa:placeholder@host.neon.tech/db',
+                    'host.neon.tech','db',root_cert=path)
+            self.assertEqual(values['sslmode'],'verify-full')
+            self.assertEqual(values['sslrootcert'],str(path.resolve()))

@@ -1,5 +1,6 @@
 """Vercel native Django: PostgreSQL only; no local files or startup migration."""
 import dj_database_url
+import certifi
 import tempfile
 import sys
 from .production_shared import *
@@ -27,7 +28,7 @@ except Exception:
     raise configuration_error('DATABASE_URL_INVALID', 'DATABASE_URL') from None
 database['DISABLE_SERVER_SIDE_CURSORS'] = True
 database['OPTIONS'] = {**database.get('OPTIONS', {}), 'connect_timeout': 10,
-                       'sslmode': 'verify-full', 'sslrootcert': 'system',
+                       'sslmode': 'verify-full', 'sslrootcert': certifi.where(),
                        'prepare_threshold': None}
 DATABASES = {'default': database}
 del database_url, database, parsed
